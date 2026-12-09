@@ -22,3 +22,7 @@ npm-debug.log*
 Thumbs.db
 coverage/
 .pytest_cache/
+
+.vercel
+
+.vercel/

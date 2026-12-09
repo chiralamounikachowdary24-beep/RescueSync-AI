@@ -28,7 +28,11 @@ export const AuthPage: React.FC = () => {
       }
       navigate('/app/command-center');
     } catch (err: any) {
-      setError(err?.response?.data?.error?.message || 'Authentication failed. Please verify your credentials.');
+      setError(
+        err?.response?.data?.error?.message ||
+          err?.message ||
+          'Authentication failed. Please verify your credentials.'
+      );
     }
   };
 
@@ -174,6 +178,14 @@ export const AuthPage: React.FC = () => {
                 Seeded Demo Accounts (Academic Demo)
               </div>
               <div className="mt-2 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => quickFill('chiralamounikachowdary24@gmail.com', 'Mounika@1234')}
+                  className="col-span-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-2.5 py-1.5 text-left text-[11px] hover:border-cyan-400"
+                >
+                  <div className="font-semibold text-cyan-300">Mounika (Super Admin)</div>
+                  <div className="text-slate-300">chiralamounikachowdary24@gmail.com</div>
+                </button>
                 <button
                   type="button"
                   onClick={() => quickFill('coordinator@rescuesync.ai', 'Coord@1234')}
