@@ -35,7 +35,7 @@ const SEVERITY_COLORS: Record<string, string> = {
 export const CommandCenterPage: React.FC = () => {
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const { socket } = useAuth();
+  const { socket, telemetryMode } = useAuth();
 
   const fetchStats = async () => {
     try {
@@ -49,6 +49,12 @@ export const CommandCenterPage: React.FC = () => {
   useEffect(() => {
     fetchStats();
   }, []);
+
+  useEffect(() => {
+    if (telemetryMode !== 'rest') return;
+    const id = setInterval(fetchStats, 15000);
+    return () => clearInterval(id);
+  }, [telemetryMode]);
 
   useEffect(() => {
     if (!socket) return;

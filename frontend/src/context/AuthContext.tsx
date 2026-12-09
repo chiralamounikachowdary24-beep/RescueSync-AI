@@ -8,6 +8,7 @@ interface AuthContextValue {
   token: string | null;
   socket: Socket | null;
   isConnected: boolean;
+  telemetryMode: 'socket' | 'rest' | 'offline';
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (payload: {
@@ -33,6 +34,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [token, setToken] = useState<string | null>(() => localStorage.getItem('rescuesync_token'));
   const [socket, setSocket] = useState<Socket | null>(null);
   const [isConnected, setIsConnected] = useState(false);
+  const [telemetryMode, setTelemetryMode] = useState<'socket' | 'rest' | 'offline'>('offline');
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -50,16 +52,35 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         socket.disconnect();
         setSocket(null);
         setIsConnected(false);
+        setTelemetryMode('offline');
       }
+      return;
+    }
+
+    // Vercel serverless functions do not host persistent WebSocket servers; use REST Live Sync cleanly
+    if (SOCKET_URL.includes('vercel.app')) {
+      setIsConnected(true);
+      setTelemetryMode('rest');
       return;
     }
 
     const s = io(SOCKET_URL, {
       auth: { token },
       transports: ['websocket', 'polling'],
+      reconnectionAttempts: 2,
     });
-    s.on('connect', () => setIsConnected(true));
-    s.on('disconnect', () => setIsConnected(false));
+    s.on('connect', () => {
+      setIsConnected(true);
+      setTelemetryMode('socket');
+    });
+    s.on('connect_error', () => {
+      setIsConnected(true);
+      setTelemetryMode('rest');
+    });
+    s.on('disconnect', () => {
+      setIsConnected(false);
+      setTelemetryMode('offline');
+    });
     setSocket(s);
 
     return () => {
@@ -110,7 +131,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, socket, isConnected, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ user, token, socket, isConnected, telemetryMode, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

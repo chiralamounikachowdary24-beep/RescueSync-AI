@@ -67,7 +67,7 @@ export const NAV_ITEMS: NavItem[] = [
 export const CommandLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { user, isConnected, logout } = useAuth();
+  const { user, isConnected, telemetryMode, logout } = useAuth();
   const navigate = useNavigate();
 
   const visibleItems = NAV_ITEMS.filter((item) => user && item.roles.includes(user.role));
@@ -170,7 +170,11 @@ export const CommandLayout: React.FC = () => {
                 }`}
               >
                 {isConnected ? <Wifi className="h-3 w-3" /> : <WifiOff className="h-3 w-3" />}
-                {isConnected ? 'Telemetry Live' : 'Reconnecting'}
+                {telemetryMode === 'socket'
+                  ? 'Telemetry Live'
+                  : telemetryMode === 'rest'
+                  ? 'Live Sync (HTTPS)'
+                  : 'Reconnecting'}
               </span>
             </div>
           </div>
